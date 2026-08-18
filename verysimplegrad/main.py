@@ -1,7 +1,7 @@
 from graphviz import Digraph
 
 class Value:
-    counter = 0
+    counter = 1
 
     def __init__(self, data):
         self.data = data
@@ -85,11 +85,6 @@ def visualize(root):
         )
 
         for parent in v.parents:
-            graph.node(
-                str(parent.id),
-                f"data={parent.data:.3f}\ngrad={parent.grad:.3f}"
-            )
-
             graph.edge(str(parent.id), str(v.id))
             build(parent)
 
