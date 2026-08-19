@@ -1,4 +1,4 @@
-from Tensor import Tensor
+from .Tensor import Tensor
 import numpy as np
 
 class MLP:
@@ -35,3 +35,7 @@ class MLP:
             self.weights[i].grad.fill(0)
         for i in range(len(self.biases)):
             self.biases[i].grad.fill(0)
+
+
+def MSELoss(pred: Tensor, target: Tensor):
+    return ((pred - target) * (pred - target)).sum() /  Tensor(np.array(pred.data.size, dtype=float))

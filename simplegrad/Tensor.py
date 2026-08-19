@@ -19,8 +19,8 @@ class Tensor:
         new.op = "+"
 
         def backward():
-            self.grad += new.grad
-            other.grad += new.grad
+            self.grad += unbroadcast(new.grad, self.data.shape)
+            other.grad += unbroadcast(new.grad, other.data.shape)
 
         new.backward_fn = backward
         return new
@@ -31,8 +31,8 @@ class Tensor:
         new.op = "-"
 
         def backward():
-            self.grad += new.grad
-            other.grad -= new.grad
+            self.grad += unbroadcast(new.grad, self.data.shape)
+            other.grad -= unbroadcast(new.grad, other.data.shape)
 
         new.backward_fn = backward
         return new
@@ -43,8 +43,8 @@ class Tensor:
         new.op = "*"
 
         def backward():
-            self.grad += other.data * new.grad
-            other.grad += self.data * new.grad
+            self.grad += unbroadcast(other.data * new.grad, self.data.shape)
+            other.grad += unbroadcast(self.data * new.grad, other.data.shape)
 
         new.backward_fn = backward
         return new
@@ -66,8 +66,8 @@ class Tensor:
         new.parents = [self, other]
         new.op = "/"
         def backward():
-            self.grad += new.grad / other.data
-            other.grad -= self.data * new.grad / other.data**2
+            self.grad += unbroadcast(new.grad / other.data, self.data.shape)
+            other.grad -= unbroadcast(self.data * new.grad / other.data**2, other.data.shape)
 
         new.backward_fn = backward
         return new
@@ -111,3 +111,14 @@ class Tensor:
 
         for v in reversed(topo):
             v.backward_fn()
+
+def unbroadcast(grad, shape):
+    while grad.ndim > len(shape):
+        grad = grad.sum(axis=0)
+
+    for axis, size in enumerate(shape):
+
+        if size == 1 and grad.shape[axis] != 1:
+            grad = grad.sum(axis=axis, keepdims=True)
+
+    return grad

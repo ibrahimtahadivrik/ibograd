@@ -1,6 +1,6 @@
 import numpy as np
 from graphviz import Digraph
-from Tensor import Tensor
+from .Tensor import Tensor
 
 def visualize(root):
     graph = Digraph(format="png")

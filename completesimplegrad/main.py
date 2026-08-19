@@ -1,2 +1,0 @@
-from simplegrad import Tensor
-
