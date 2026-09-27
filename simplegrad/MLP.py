@@ -37,5 +37,3 @@ class MLP:
             self.biases[i].grad.fill(0)
 
 
-def MSELoss(pred: Tensor, target: Tensor):
-    return ((pred - target) * (pred - target)).sum() /  Tensor(np.array(pred.data.size, dtype=float))

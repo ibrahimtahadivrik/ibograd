@@ -1,11 +1,11 @@
 from simplegrad.Tensor import Tensor
-from simplegrad.MLP import MLP, MSELoss
-from sklearn.model_selection import train_test_split
+from simplegrad.MLP import MLP
+from simplegrad.losses import MSELoss
+from simplegrad.optim import SGD
+from simplegrad.tools import split_train_test
 import matplotlib.pyplot as plt
 import kagglehub
 import pandas as pd
-
-
 
 def main():
     path = kagglehub.dataset_download("camnugent/california-housing-prices")
@@ -21,9 +21,10 @@ def main():
     y_np = df["median_house_value"].values.reshape(-1, 1)
     x_np = df.drop(columns=["median_house_value"]).values
 
-    x_train, x_test, y_train, y_test = train_test_split(x_np, y_np, test_size=0.2, random_state=42)
+    x_train, x_test, y_train, y_test = split_train_test(x_np, y_np, test_ratio=0.2, seed=42)
 
-    model = MLP(8, [16, 1])
+    model = MLP(8, [8, 8, 1])
+    optimizer = SGD(model.parameters(), lr=0.01, momentum=0.9)
 
     x_train_T = Tensor(x_train)
     y_train_T = Tensor(y_train)
@@ -34,15 +35,15 @@ def main():
     test_loss_list = []
 
     epochs = 100000
-    lr = 0.5
-
     print("Training...")
     for epoch in range(epochs):
+        optimizer.zero_grad()
+
         pred_train = model.forward(x_train_T)
         loss_train = MSELoss(pred_train, y_train_T)
 
         loss_train.backward()
-        model.gradDes(lr)
+        optimizer.step()
 
         pred_test = model.forward(x_test_T)
         loss_test = MSELoss(pred_test, y_test_T)

@@ -1,0 +1,22 @@
+digraph {
+	4 [label="data=8.000
+grad=1.000
+op=+
+id=4"]
+	3 -> 4
+	3 [label="data=6.000
+grad=1.000
+op=*
+id=3"]
+	1 -> 3
+	1 [label="data=2.000
+grad=4.000
+op=
+id=1"]
+	2 -> 3
+	2 [label="data=3.000
+grad=2.000
+op=
+id=2"]
+	1 -> 4
+}
